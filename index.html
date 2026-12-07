@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkyNest — Smart Fall Detection &amp; Airbag Rescue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04091a;--bg2:#0a1535;--tx:#eaf4ff;--mu:#8fa8c8;--ac:#22d3ee;--ac2:#8b5cf6;--ok:#34d399;--wa:#fbbf24;--no:#fb7185;--cd:rgba(255,255,255,.05);--bd:rgba(255,255,255,.1);--nav:rgba(4,9,26,.72)}
+:root[data-theme=light]{--bg:#f1f7ff;--bg2:#dbe9ff;--tx:#0a1a33;--mu:#48617f;--ac:#0284c7;--ac2:#7c3aed;--ok:#059669;--wa:#d97706;--no:#e11d48;--cd:rgba(255,255,255,.8);--bd:rgba(10,26,51,.13);--nav:rgba(241,247,255,.82)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--tx);font-family:'Sora',system-ui,sans-serif;overflow-x:hidden;line-height:1.6;transition:background .5s,color .5s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);z-index:60}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ok));z-index:70}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none;animation:bl 18s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:var(--ac);top:-100px;left:-100px}.b2{width:480px;height:480px;background:var(--ac2);top:30%;right:-160px;animation-delay:-6s}.b3{width:380px;height:380px;background:var(--ok);bottom:-120px;left:25%;animation-delay:-11s;opacity:.2}
+@keyframes bl{to{transform:translate(90px,70px) scale(1.25)}}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:64px 64px;opacity:.35;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+nav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 20px;background:var(--nav);backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:40px;width:min(94vw,760px);animation:dn 1s both}
+@keyframes dn{from{opacity:0;transform:translate(-50%,-30px)}}
+.logo{font-weight:800;letter-spacing:3px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);margin-right:auto}
+.logo i{width:11px;height:11px;border-radius:50%;background:var(--ac);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 var(--ac)}70%,100%{box-shadow:0 0 0 12px transparent}}
+nav a.l{color:var(--mu);text-decoration:none;font-size:.78rem;padding:7px 14px;border-radius:20px;transition:.3s}
+nav a.l:hover,nav a.l.on{color:var(--tx);background:var(--cd)}
+#th{background:var(--cd);border:1px solid var(--bd);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer;transition:transform .4s}#th:hover{transform:rotate(180deg)}
+@media(max-width:700px){nav a.l{display:none}}
+section{position:relative;z-index:1;padding:100px 5vw;max-width:1200px;margin:0 auto}
+.tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:4px;color:var(--ac);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;font-weight:800;margin-bottom:16px;letter-spacing:-1px}
+.sub{color:var(--mu);max-width:600px}
+.g{background:linear-gradient(100deg,var(--ac),var(--ac2),var(--ok),var(--ac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:250% 0}}
+.rv{opacity:0;transform:translateY(46px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+#hero{min-height:100vh;display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:center;max-width:1300px;padding-top:110px}
+@media(max-width:900px){#hero{grid-template-columns:1fr}}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--bd);background:var(--cd);padding:6px 16px;border-radius:30px;font-size:.72rem;margin-bottom:22px;animation:up .9s both}
+.pill b{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:bk 1.4s infinite}@keyframes bk{50%{opacity:.2}}
+@keyframes up{from{opacity:0;transform:translateY(34px)}}
+h1{font-size:clamp(3rem,8vw,6rem);line-height:.98;font-weight:800;letter-spacing:-3px}
+h1 span{display:block;animation:up 1s both}h1 span:nth-child(2){animation-delay:.15s}h1 span:nth-child(3){animation-delay:.3s}
+#hero .sub{margin:24px 0 30px;animation:up 1s .45s both}
+.cta{display:flex;gap:14px;flex-wrap:wrap;animation:up 1s .6s both}
+.btn{position:relative;overflow:hidden;border:0;cursor:pointer;font:600 .88rem 'Sora',sans-serif;padding:14px 26px;border-radius:40px;text-decoration:none;color:#031018;background:linear-gradient(100deg,var(--ac),var(--ac2));transition:transform .3s,box-shadow .3s;display:inline-block}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 40px color-mix(in srgb,var(--ac) 45%,transparent)}
+.btn.o{background:var(--cd);color:var(--tx);border:1px solid var(--bd)}
+.btn:not(.o)::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sheen 3.5s infinite}
+@keyframes sheen{60%,100%{left:140%}}
+.stage{border-radius:30px;overflow:hidden;border:1px solid var(--bd);background:#02060f;box-shadow:0 40px 100px color-mix(in srgb,var(--ac) 22%,transparent);animation:up 1.2s .2s both;color:#eaf4ff}
+.stage svg{display:block;width:100%;height:auto}
+.hud{padding:14px 18px;background:#050d20;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#ph{font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:5px 14px;border-radius:20px;background:color-mix(in srgb,var(--c,#34d399) 18%,transparent);color:var(--c,#34d399);transition:.3s}
+.g3{display:flex;gap:18px;font-family:'JetBrains Mono',monospace}.g3 small{display:block;font-size:.58rem;color:#8fa8c8;letter-spacing:2px}.g3 b{font-size:1.05rem}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips span{font-size:.68rem;text-align:center;padding:7px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);color:#8fa8c8;transition:.4s}
+.chips span.on{color:#031018;background:linear-gradient(100deg,#22d3ee,#34d399);border-color:transparent;transform:translateY(-3px);box-shadow:0 8px 20px rgba(34,211,238,.35)}
+.ctl{display:flex;gap:10px;align-items:center}.ctl button{background:rgba(255,255,255,.08);color:#eaf4ff;border:1px solid rgba(255,255,255,.14);border-radius:50%;width:34px;height:34px;cursor:pointer;transition:.2s}.ctl button:hover{background:#22d3ee;color:#031018}.ctl button.on{background:#fbbf24;color:#031018}
+.ctl input{flex:1;accent-color:#22d3ee}
+.st{animation:tw 3s infinite}@keyframes tw{50%{opacity:.25}}
+.cl{animation:dr 40s linear infinite}@keyframes dr{from{transform:translateX(-120px)}to{transform:translateX(700px)}}
+.wn{animation:wf 5s infinite}@keyframes wf{0%,88%,100%{opacity:.85}93%{opacity:.15}}
+.mq{overflow:hidden;border-block:1px solid var(--bd);padding:16px 0;position:relative;z-index:1;background:var(--cd);backdrop-filter:blur(6px)}
+.mq div{display:flex;gap:50px;width:max-content;animation:mq 30s linear infinite;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--mu);letter-spacing:2px}
+.mq span::before{content:"◆";color:var(--ac);margin-right:50px}@keyframes mq{to{transform:translateX(-50%)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:44px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:28px;backdrop-filter:blur(12px);position:relative;overflow:hidden;transition:border-color .3s,transform .25s ease-out}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::before{opacity:1}.card:hover{border-color:var(--ac)}
+.num{font-size:3.2rem;font-weight:800;line-height:1;margin-bottom:8px}.card p{color:var(--mu);font-size:.86rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px;position:relative}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.line{position:absolute;top:34px;left:8%;right:8%;height:2px;background:var(--bd)}.line i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width 2s ease;box-shadow:0 0 14px var(--ac)}
+.step{text-align:center;padding:24px 16px}.step .n{width:68px;height:68px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:1.7rem;background:var(--bg2);border:2px solid var(--ac);position:relative;z-index:1;animation:pu 3s infinite;transition:transform .4s}
+@keyframes pu{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 50%,transparent)}70%,100%{box-shadow:0 0 0 18px transparent}}
+.step:hover .n{transform:scale(1.18) rotate(10deg)}.step p{font-size:.82rem;color:var(--mu)}
+.part{transform-style:preserve-3d}.part .ic{font-size:2.3rem;display:inline-block;animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-9px) rotate(5deg)}}
+.part h3{margin:8px 0 6px}.chip{display:inline-block;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--ac);border:1px solid var(--bd);padding:3px 12px;border-radius:20px}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;max-width:760px;margin:50px auto 0}
+.tm{text-align:center;padding:44px 24px}.av{width:130px;height:130px;margin:0 auto 24px;position:relative;display:grid;place-items:center;font-size:2.4rem;font-weight:800;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#031018}
+.av::before,.av::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed var(--ac);opacity:.5;animation:sp 14s linear infinite}.av::after{inset:-26px;border:2px dotted var(--ac2);animation-duration:22s;animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tm h3{font-size:1.45rem}.tm .r{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:2px;margin:4px 0 8px}
+.mentor{text-align:center;margin-top:36px;color:var(--mu);font-size:.9rem}.mentor b{color:var(--tx)}
+footer{position:relative;z-index:1;text-align:center;padding:80px 5vw 44px;border-top:1px solid var(--bd)}
+.fl2{font-size:clamp(2.5rem,9vw,5.5rem);font-weight:800;letter-spacing:8px}footer p{color:var(--mu);font-size:.78rem;margin-top:10px}
+.live{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:2px;color:#8fa8c8}.live i{width:8px;height:8px;border-radius:50%;background:#fb7185;animation:bk 1s infinite}
+.tl{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.tl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399)}
+.flow{display:flex;flex-wrap:wrap;gap:22px 26px;align-items:stretch;justify-content:center;margin-top:44px}
+.fn{flex:1 1 150px;max-width:190px;text-align:center;padding:20px 14px;border-radius:18px;border:1px solid var(--bd);background:var(--cd);font-size:.82rem;position:relative;animation:gl 9s infinite;animation-delay:calc(var(--i)*1.2s)}
+.fn b{display:block;font-family:'JetBrains Mono',monospace;color:var(--ac);font-size:.65rem;letter-spacing:2px;margin-bottom:6px}
+.fn:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);color:var(--ac)}
+@keyframes gl{0%,14%,100%{border-color:var(--bd);box-shadow:none;transform:none}4%,10%{border-color:var(--ac);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 40%,transparent);transform:translateY(-6px)}}
+.mc{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center;margin-top:44px;padding:40px}
+@media(max-width:760px){.mc{grid-template-columns:1fr;text-align:center}}
+.photo{width:260px;max-width:100%;aspect-ratio:4/5;border-radius:26px;border:2px dashed var(--ac);display:grid;place-items:center;position:relative;overflow:hidden;margin:auto;background:var(--bg2);animation:fp 5s ease-in-out infinite}
+@keyframes fp{50%{transform:translateY(-8px)}}
+.photo span{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:3px;color:var(--mu);text-align:center}.photo span::before{content:"👩‍🏫";display:block;font-size:3.4rem;margin-bottom:10px;letter-spacing:0}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.photo img:not([src]){display:none}
+.mc h3{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15}.mc .r{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:.75rem;letter-spacing:3px;margin:8px 0 14px}.mc p{color:var(--mu)}
+.faq details{border:1px solid var(--bd);background:var(--cd);border-radius:16px;padding:18px 22px;margin-top:12px;transition:border-color .3s}.faq details[open]{border-color:var(--ac)}.faq summary{cursor:pointer;font-weight:600;list-style:none}.faq summary::after{content:"+";float:right;color:var(--ac);font-size:1.3rem;transition:transform .3s}.faq details[open] summary::after{transform:rotate(45deg)}.faq p{color:var(--mu);margin-top:10px;font-size:.9rem}
+.fln{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}.fln a{color:var(--mu);font-size:.8rem;text-decoration:none}.fln a:hover{color:var(--ac)}
+</style>
+</head>
+<body>
+<div id="bar"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<nav><a class="logo" href="#hero"><i></i>SKYNEST</a><a class="l" href="#why">Problem</a><a class="l" href="#how">How it works</a><a class="l" href="#parts">Hardware</a><a class="l" href="#team">Team</a><a class="l" href="#mentor">Mentor</a><button id="th" aria-label="Toggle theme">◐</button></nav>
+
+<section id="hero">
+  <div>
+    <div class="pill"><b></b><span style="font-family:'JetBrains Mono',monospace">LPU · B.TECH PROJECT 2026</span></div>
+    <h1><span>A fall.</span><span>A split second.</span><span class="g">Caught.</span></h1>
+    <p class="sub">SkyNest is a smart fall detection and emergency airbag rescue system. Ultrasonic sensors spot the fall, an Arduino confirms it, and a servo releases a cushion that catches the person before the ground does.</p>
+    <div class="cta"><a class="btn" href="#why">Explore the project</a><a class="btn o" href="#mentor">Meet our mentor</a></div>
+  </div>
+  <div class="stage">
+    <svg viewBox="0 0 600 680" aria-label="A worker slips from a rooftop and is caught by the SkyNest airbag">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1240"/><stop offset=".7" stop-color="#1b2a6b"/><stop offset="1" stop-color="#3b2f7a"/></linearGradient>
+        <linearGradient id="bd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16264d"/><stop offset="1" stop-color="#22397a"/></linearGradient>
+        <radialGradient id="bgd" cx="50%" cy="25%" r="85%"><stop offset="0" stop-color="#cffafe"/><stop offset=".45" stop-color="#22d3ee"/><stop offset="1" stop-color="#6d28d9"/></radialGradient>
+        <radialGradient id="mn"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="680" fill="url(#sky)"/>
+      <g id="stars"></g>
+      <circle cx="500" cy="90" r="60" fill="url(#mn)"/><circle cx="500" cy="90" r="22" fill="#f8fafc"/>
+      <g class="cl" opacity=".18"><ellipse cx="0" cy="130" rx="70" ry="12" fill="#fff"/><ellipse cx="40" cy="120" rx="40" ry="12" fill="#fff"/></g>
+      <g class="cl" opacity=".12" style="animation-delay:-18s"><ellipse cx="0" cy="250" rx="80" ry="12" fill="#fff"/></g>
+      <g fill="#0d1a42" opacity=".9"><rect x="290" y="420" width="46" height="200"/><rect x="340" y="470" width="40" height="150"/><rect x="470" y="400" width="52" height="220"/><rect x="530" y="450" width="70" height="170"/></g>
+      <rect x="0" y="620" width="600" height="60" fill="#050a1c"/><line x1="0" y1="620" x2="600" y2="620" stroke="#22d3ee" stroke-opacity=".6"/>
+      <g stroke="#22d3ee" stroke-opacity=".12"><path d="M0 650H600M0 670H600M300 620L100 680M300 620L500 680M300 620L0 680M300 620L600 680"/></g>
+      <rect x="60" y="150" width="190" height="470" fill="url(#bd)" stroke="#22d3ee" stroke-opacity=".35"/>
+      <rect x="52" y="138" width="206" height="14" rx="3" fill="#2dd4bf"/>
+      <line x1="90" y1="138" x2="90" y2="100" stroke="#64748b" stroke-width="3"/><circle class="st" cx="90" cy="98" r="4" fill="#f43f5e"/>
+      <g id="wins"></g>
+      <circle id="lamp" cx="140" cy="130" r="5" fill="#64748b"/>
+      <g id="beams"><line id="b1" x1="252" y1="230" x2="560" y2="230" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 6"/><line id="b2" x1="252" y1="360" x2="560" y2="360" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 6"/></g>
+      <rect x="246" y="222" width="12" height="16" rx="3" fill="#22d3ee"/><rect x="246" y="352" width="12" height="16" rx="3" fill="#22d3ee"/>
+      <rect x="362" y="608" width="76" height="14" rx="4" fill="#1e293b" stroke="#22d3ee"/><circle id="srv" cx="400" cy="615" r="4" fill="#64748b"/>
+      <g id="fx"></g>
+      <g id="bag" transform="translate(400 620) scale(0 0)"><path d="M-100 0C-112 -62 -60 -112 0 -112C60 -112 112 -62 100 0Z" fill="url(#bgd)" stroke="#a5f3fc" stroke-width="3"/><path d="M-70 0C-76 -50 -40 -105 0 -105M70 0C76 -50 40 -105 0 -105M0 0V-112M-35 0C-38 -50 -18 -100 -18 -110M35 0C38 -50 18 -100 18 -110" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><text y="-40" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="14" letter-spacing="4" fill="#0a1240">SKYNEST</text></g>
+      <g id="per"><g id="aB"><line y1="-14" y2="8" stroke="#fcd9b6" stroke-width="5" stroke-linecap="round"/></g><g id="lB"><line y1="14" y2="40" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/></g><g id="lF"><line y1="14" y2="40" stroke="#334155" stroke-width="7" stroke-linecap="round"/></g><rect x="-9" y="-18" width="18" height="36" rx="8" fill="#f97316"/><rect x="-9" y="-3" width="18" height="4" fill="#fde68a"/><circle cy="-27" r="8" fill="#fcd9b6"/><path d="M-9.5 -28A9.5 9.5 0 0 1 9.5 -28Z" fill="#facc15"/><rect x="-11" y="-29" width="22" height="3" rx="1.5" fill="#eab308"/><g id="aF"><line y1="-14" y2="8" stroke="#fcd9b6" stroke-width="5" stroke-linecap="round"/></g></g>
+      <g id="cf"></g>
+      <g id="sv" opacity="0"><rect x="360" y="330" width="170" height="42" rx="21" fill="#34d399" fill-opacity=".18" stroke="#34d399" stroke-width="2"/><text x="445" y="357" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono,monospace" font-weight="700" font-size="16" letter-spacing="2">✓ SAVED</text></g>
+    </svg>
+    <div class="hud">
+      <div class="top"><span id="ph">● ARMED</span><div class="g3"><div><small>SENSOR A</small><b id="sa">250 cm</b></div><div><small>SENSOR B</small><b id="sb">250 cm</b></div><div><small>SERVO</small><b id="ss">0°</b></div></div></div>
+      <div class="chips" id="chips"><span>01 Detect</span><span>02 Confirm</span><span>03 Deploy</span><span>04 Rescue</span></div>
+      <div class="live"><i></i>LIVE SIMULATION · PLAYS AUTOMATICALLY ON LOOP</div><div class="tl"><i id="tl"></i></div>
+    </div>
+  </div>
+</section>
+
+<div class="mq"><div><span>ARDUINO UNO R3</span><span>HC-SR04 ×2</span><span>SG90 SERVO</span><span>DUAL-SENSOR FUSION</span><span>BUZZER + LED</span><span>EMBEDDED C</span><span>9V BACKUP</span><span>ARDUINO UNO R3</span><span>HC-SR04 ×2</span><span>SG90 SERVO</span><span>DUAL-SENSOR FUSION</span><span>BUZZER + LED</span><span>EMBEDDED C</span><span>9V BACKUP</span></div></div>
+
+<section id="why">
+  <div class="tag rv">The problem</div>
+  <h2 class="rv">A fall lasts seconds.<br><span class="g">The damage lasts a lifetime.</span></h2>
+  <p class="sub rv">Falls from height are among the most dangerous accidents on rooftops, construction sites and balconies. SkyNest explores one idea: soften the landing and buy time for rescue.</p>
+  <div class="grid">
+    <div class="card rv"><div class="num g"><span data-to="684" data-s="K">0</span></div><p>fatal falls worldwide every year, a leading cause of unintentional injury death (WHO estimate).</p></div>
+    <div class="card rv" style="--d:.1s"><div class="num g"><span data-to="2">0</span></div><p>HC-SR04 ultrasonic sensors cross-check each other to reject false alarms.</p></div>
+    <div class="card rv" style="--d:.2s"><div class="num g"><span data-to="1">0</span></div><p>SG90 servo releases the cushion the moment a fall is confirmed.</p></div>
+    <div class="card rv" style="--d:.3s"><div class="num g">&lt;1s</div><p>detection-to-deployment, the design goal for the full rescue sequence.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="tag rv">System architecture</div>
+  <h2 class="rv">Four steps. <span class="g">One life.</span></h2>
+  <div class="steps rv" id="steps"><div class="line"><i id="fill"></i></div>
+    <div class="step"><div class="n">📡</div><h3>Detect</h3><p>Two ultrasonic sensors watch the drop zone and measure distance many times a second.</p></div>
+    <div class="step"><div class="n">🧠</div><h3>Analyse</h3><p>The Arduino compares both readings. Only matching, rapid changes count as a fall.</p></div>
+    <div class="step"><div class="n">⚙️</div><h3>Trigger</h3><p>The firmware drives the servo to release the airbag and starts the alerts.</p></div>
+    <div class="step"><div class="n">🛟</div><h3>Rescue</h3><p>The cushion absorbs the impact while the buzzer and LED call for help.</p></div>
+  </div>
+</section>
+
+<section id="logic">
+  <div class="tag rv">Decision logic</div>
+  <h2 class="rv">How it decides, <span class="g">in milliseconds</span></h2>
+  <p class="sub rv">The firmware never reacts to a single reading. A fall is confirmed only when both sensors agree, which keeps false alarms out.</p>
+  <div class="flow rv">
+    <div class="fn" style="--i:0"><b>01</b>Read both ultrasonic sensors continuously</div>
+    <div class="fn" style="--i:1"><b>02</b>Distance drops below the threshold?</div>
+    <div class="fn" style="--i:2"><b>03</b>Does the second sensor agree in time?</div>
+    <div class="fn" style="--i:3"><b>04</b>Fall confirmed. Servo turns 0° → 90°</div>
+    <div class="fn" style="--i:4"><b>05</b>Airbag opens, buzzer and LED switch on</div>
+  </div>
+  <p class="sub rv" style="margin:26px auto 0;text-align:center">If only one sensor trips, the reading is ignored as a false alarm.</p>
+</section>
+
+<section id="uses">
+  <div class="tag rv">Applications</div>
+  <h2 class="rv">Where it could <span class="g">make a difference</span></h2>
+  <div class="grid">
+    <div class="card rv"><div class="ic" style="font-size:2rem">🏗️</div><h3>Construction sites</h3><p>Open edges and scaffolding where workers face height every day.</p></div>
+    <div class="card rv" style="--d:.08s"><div class="ic" style="font-size:2rem">🏢</div><h3>Rooftops and terraces</h3><p>Maintenance areas with low parapets and no permanent barrier.</p></div>
+    <div class="card rv" style="--d:.16s"><div class="ic" style="font-size:2rem">🏠</div><h3>Balconies</h3><p>High-rise homes, especially with children or elderly residents.</p></div>
+    <div class="card rv" style="--d:.24s"><div class="ic" style="font-size:2rem">🏭</div><h3>Factories and warehouses</h3><p>Mezzanines, loading bays and elevated platforms.</p></div>
+    <div class="card rv" style="--d:.32s"><div class="ic" style="font-size:2rem">🎓</div><h3>Campuses and hostels</h3><p>Multi-storey buildings with many people moving around.</p></div>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="tag rv">Hardware</div>
+  <h2 class="rv">Built from <span class="g">simple, honest</span> parts</h2>
+  <div class="grid" style="perspective:900px">
+    <div class="card part rv"><div class="ic">🔌</div><h3>Arduino Uno R3</h3><p>The brain. Reads both sensors, confirms the fall and commands the servo and alerts.</p><span class="chip">ATmega328P</span></div>
+    <div class="card part rv" style="--d:.08s"><div class="ic">📡</div><h3>HC-SR04 ×2</h3><p>Measure distance with sound. Two units give a second opinion before deploying.</p><span class="chip">2 units</span></div>
+    <div class="card part rv" style="--d:.16s"><div class="ic">🦾</div><h3>SG90 Servo</h3><p>Compact actuator that releases the latch and unfolds the airbag cushion.</p><span class="chip">0° → 90°</span></div>
+    <div class="card part rv" style="--d:.24s"><div class="ic">🔔</div><h3>Buzzer</h3><p>A loud local alarm the instant a fall is confirmed.</p><span class="chip">Audible alert</span></div>
+    <div class="card part rv" style="--d:.32s"><div class="ic">💡</div><h3>Status LED</h3><p>Shows armed, detecting and deployed states at a glance.</p><span class="chip">Visual alert</span></div>
+    <div class="card part rv" style="--d:.4s"><div class="ic">🔋</div><h3>9V Battery + Backup</h3><p>Keeps the system alive during a power cut. Always on, always ready.</p><span class="chip">Backup power</span></div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="tag rv" style="text-align:center">The makers</div>
+  <h2 class="rv" style="text-align:center">Built by <span class="g">two</span> students</h2>
+  <div class="team">
+    <div class="card tm rv"><div class="av">YS</div><h3>Yashmeet Singh</h3><div class="r">TEAM MEMBER</div><p>Lovely Professional University</p></div>
+    <div class="card tm rv" style="--d:.15s"><div class="av">VS</div><h3>Vaidant Singh</h3><div class="r">TEAM MEMBER</div><p>Lovely Professional University</p></div>
+  </div>
+  
+</section>
+
+<section id="mentor">
+  <div class="tag rv" style="text-align:center">Our guide</div>
+  <h2 class="rv" style="text-align:center">Meet our <span class="g">mentor</span></h2>
+  <div class="card mc rv">
+    <div class="photo"><img id="mp" alt="Dr. Priyanka Grover Arora"><span>PHOTO<br>COMING SOON</span></div>
+    <div>
+      <h3>Dr. Priyanka Grover Arora</h3>
+      <div class="r">FACULTY MENTOR · PROJECT GUIDE</div>
+      <p>Lovely Professional University</p>
+      <p style="margin-top:14px">Our project guide, whose direction and encouragement helped us turn the idea of SkyNest into a working prototype. We are grateful for her time, support and trust throughout this project.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="faq">
+  <div class="tag rv">Questions</div>
+  <h2 class="rv">Good to <span class="g">know</span></h2>
+  <details class="rv"><summary>Is SkyNest a finished product?</summary><p>No. It is a B.Tech prototype that demonstrates the concept with an Arduino, two ultrasonic sensors and a servo. A real deployment would need much larger hardware and proper safety testing.</p></details>
+  <details class="rv"><summary>How does it avoid false alarms?</summary><p>Two sensors must agree on a rapid change in distance before the system reacts. A single odd reading is ignored.</p></details>
+  <details class="rv"><summary>What alerts does it give?</summary><p>A buzzer and an LED switch on when a fall is confirmed, so people nearby can respond quickly.</p></details>
+  <details class="rv"><summary>What powers it?</summary><p>A 9V battery with a backup, so it keeps working during a power cut.</p></details>
+</section>
+
+<footer><div class="fl2 g">SKYNEST</div><div class="fln"><a href="#hero">Home</a><a href="#how">How it works</a><a href="#parts">Hardware</a><a href="#team">Team</a><a href="#mentor">Mentor</a><a href="#faq">FAQ</a></div><p>SMART FALL DETECTION &amp; AIRBAG RESCUE · LPU · 2026</p><p>Made by Yashmeet Singh &amp; Vaidant Singh. The animation is an illustration of the system.</p><p>If you or someone you know is struggling, call Tele-MANAS at 14416 (India, 24/7).</p></footer>
+
+<script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',root=document.documentElement;
+const cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a))),lp=(a,b,k)=>a+(b-a)*k,eo=x=>x<=0?0:x>=1?1:1-Math.pow(2,-9*x)*Math.cos(x*Math.PI*3.2);
+if(matchMedia('(prefers-color-scheme:light)').matches)root.dataset.theme='light';
+$('#th').onclick=()=>root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+const mk=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+for(let i=0;i<55;i++)mk($('#stars'),'circle',{cx:Math.random()*600,cy:Math.random()*330,r:Math.random()*1.4+.4,fill:'#fff',class:'st',style:`animation-delay:${-Math.random()*3}s`});
+for(let i=0;i<5;i++)for(let j=0;j<12;j++)mk($('#wins'),'rect',{x:78+i*34,y:175+j*36,width:22,height:20,rx:2,fill:Math.random()>.35?'#fde68a':'#1e3a6b',class:Math.random()>.8?'wn':'',style:`animation-delay:${-Math.random()*5}s`});
+const cols=['#22d3ee','#34d399','#fbbf24','#f472b6','#a78bfa','#fff'],cf=[],dust=[],rings=[];
+for(let i=0;i<36;i++){const a=-Math.PI*(.1+.8*Math.random()),v=140+Math.random()*220;cf.push({a,v,e:mk($('#cf'),'rect',{width:6,height:10,rx:1.5,fill:cols[i%6],opacity:0}),s:Math.random()*8-4})}
+for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({s,v:40+Math.random()*90,e:mk($('#fx'),'circle',{r:5+Math.random()*7,fill:'#a5f3fc',opacity:0})})}
+for(let i=0;i<2;i++)rings.push(mk($('#fx'),'ellipse',{cx:400,cy:620,fill:'none',stroke:'#22d3ee','stroke-width':3,opacity:0}));
+const ph=$('#ph'),chips=[...document.querySelectorAll('#chips span')],T=9.6,land=3.55,BX=400;
+function R(t){
+ const fs=cl(t,2,land),d=Math.max(0,t-land);let x,y,r,k=cl(t,land-.2,land+.5);
+ const slip=cl(t,1.2,2),sw=Math.sin(t*2)*2;
+ const osc=Math.exp(-d*2.6)*Math.sin(d*8.5),sy=t<land?1:1-.22*osc;
+ const inf=eo(cl(t,2.7,3.5)),bsy=inf*sy;
+ if(t<2){x=lp(232,245,slip);y=99;r=slip*slip*16+sw*(1-slip)}
+ else if(t<land){x=lp(245,BX-2,fs);y=lp(99,494,fs*fs);r=16+fs*(450-16)}
+ else{x=BX-2+d*1.5;y=620-112*sy-8-34*Math.max(0,Math.sin(d*5.5))*Math.exp(-d*2.4);r=90+4*Math.exp(-d*3)*Math.sin(d*7)}
+ $('#per').setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(1.2)`);
+ const fa=t<1.2?0:t<2?slip:1,f=Math.sin(t*(t<2?12:19))*(t<1.2?0:1);
+ const arm=(s,rest)=>lp(lp(8*s+Math.sin(t*2)*3,150*f*s,fa),rest,k),leg=(s,rest)=>lp(lp(3*s,34*f*s,fa),rest,k);
+ $('#aB').setAttribute('transform',`rotate(${arm(-1,-40)} 0 -14)`);$('#aF').setAttribute('transform',`rotate(${arm(1,50)} 0 -14)`);
+ $('#lB').setAttribute('transform',`rotate(${leg(-1,-14)} 0 14)`);$('#lF').setAttribute('transform',`rotate(${leg(1,12)} 0 14)`);
+ $('#bag').setAttribute('transform',`translate(${BX} 620) scale(${inf} ${bsy})`);
+ const hit=by=>t>=2&&t<land+.1&&Math.abs(y-by)<38;
+ [[230,'#b1','#sa'],[360,'#b2','#sb']].forEach(([by,id,out])=>{const h=hit(by);$(id).setAttribute('stroke',h?'#fb7185':'#22d3ee');$(id).setAttribute('stroke-width',h?3:1.5);$(out).textContent=Math.round(((h?x:560)-252)*.8)+' cm';$(out).style.color=h?'#fb7185':''});
+ const lamp=t>2.6&&t<8.4&&Math.sin(t*20)>0;$('#lamp').setAttribute('fill',lamp?'#fb7185':'#64748b');$('#srv').setAttribute('fill',t>2.7&&t<8.4?'#34d399':'#64748b');
+ $('#ss').textContent=Math.round(90*cl(t,2.7,3.1))+'°';
+ dust.forEach((p,i)=>{const e=d>0?d:0,o=d>0&&d<1.1?.65*(1-d/1.1):0;p.e.setAttribute('cx',BX+p.s*(70+p.v*e*1.5));p.e.setAttribute('cy',612-e*30+e*e*20);p.e.setAttribute('opacity',o)});
+ rings.forEach((e,i)=>{const q=Math.max(0,d-i*.25),o=d>0&&q<1.3?.8*(1-q/1.3):0;e.setAttribute('rx',60+q*260);e.setAttribute('ry',8+q*40);e.setAttribute('opacity',q>0?o:0)});
+ const cd=t-4;cf.forEach(p=>{const o=cd>0&&cd<2.4?1-cl(cd,1.4,2.4):0;p.e.setAttribute('transform',`translate(${BX+Math.cos(p.a)*p.v*cd} ${470+Math.sin(p.a)*p.v*cd+210*cd*cd}) rotate(${cd*p.s*120})`);p.e.setAttribute('opacity',o)});
+ const sv=eo(cl(t,4.8,5.4));$('#sv').setAttribute('opacity',t>8.6?1-cl(t,8.6,9.2):sv);$('#sv').setAttribute('transform',`translate(${(1-sv)*0} ${(1-sv)*14})`);
+ const P=[[0,'● ARMED · MONITORING','#34d399'],[2,'● FALL DETECTED','#fbbf24'],[2.65,'● FALL CONFIRMED · DEPLOYING','#fb7185'],[3.55,'● IMPACT ABSORBED','#22d3ee'],[4.8,'● SAVED · HELP ALERTED','#34d399']];
+ let p=P[0];P.forEach(q=>{if(t>=q[0])p=q});ph.textContent=p[1];ph.style.setProperty('--c',p[2]);
+ [2,2.65,2.7,3.55].forEach((s,i)=>chips[i].classList.toggle('on',t>=s&&t<9));
+}
+let t=0,last=performance.now();
+
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;t=(t+dt)%T;R(t);$('#tl').style.width=t/T*100+'%';requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+
+
+
+const cnt=el=>{const to=+el.dataset.to,s=el.dataset.s||'',t0=performance.now();(function u(n){const k=Math.min(1,(n-t0)/1700);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+s;if(k<1)requestAnimationFrame(u)})(t0)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-to]').forEach(cnt);if(e.target.id==='steps')$('#fill').style.width='100%';io.unobserve(e.target)}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const secs=[...document.querySelectorAll('section[id]')],ls=[...document.querySelectorAll('nav a.l')];
+addEventListener('scroll',()=>{$('#bar').style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%';let c='';secs.forEach(s=>{if(scrollY>=s.offsetTop-200)c=s.id});ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+c))},{passive:true});
+document.querySelectorAll('.card').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px');if(c.classList.contains('part')){const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*12}deg) rotateX(${-y*12}deg) translateZ(6px)`}});c.addEventListener('pointerleave',()=>c.style.transform='')});
+</script>
+</body>
+</html>
